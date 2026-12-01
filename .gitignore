@@ -4,3 +4,11 @@
 
 # Archivos de configuración con secretos
 .env
+
+# archivos terraform
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
