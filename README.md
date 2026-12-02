@@ -229,16 +229,206 @@ cd terraform
 
 En este directorio se encuentran los archivos que definen la infraestructura que se desplegará en AWS.
 
+
 ### 5.3. Archivos de configuración de Terraform
 
-La configuración se organiza en los siguientes archivos:
+La configuración de Terraform está organizada en cuatro archivos principales. Cada uno tiene una función dentro del proceso de creación de la infraestructura en AWS.
 
-- **provider.tf:** define el proveedor de servicios AWS y la región donde se desplegarán los recursos.
-- **variables.tf:** contiene las variables utilizadas en la configuración, como la región, la AMI, el tipo de instancia, el nombre de la clave SSH y la dirección IP autorizada para acceder por SSH.
-- **main.tf:** define los recursos que se crearán en AWS, incluyendo los grupos de seguridad, las cinco instancias EC2 y sus direcciones IP elásticas.
-- **outputs.tf:** muestra las direcciones IP públicas de las máquinas creadas para utilizarlas posteriormente en el inventario de Ansible.
-- **.terraform.lock.hcl:** registra las versiones de los proveedores utilizados por Terraform.
-- **.gitignore:** evita que determinados archivos locales y sensibles se incorporen al repositorio.
+#### 5.3.1. Archivo `provider.tf`
+
+Este archivo define el proveedor que utilizará Terraform para comunicarse con AWS.
+
+En este proyecto se utiliza el proveedor `aws`, que permite gestionar los recursos de Amazon Web Services desde los archivos de configuración.
+
+También se establece la región donde se desplegarán los recursos. En este proyecto se utiliza la región `us-east-1`.
+
+La configuración del proveedor permite que Terraform sepa en qué plataforma y región debe crear las máquinas virtuales y los demás recursos.
+
+#### 5.3.2. Archivo `variables.tf`
+
+Este archivo contiene las variables que se utilizan para configurar los recursos de AWS.
+
+Su función es centralizar los valores que pueden cambiar, evitando tener que modificar directamente todos los recursos de `main.tf`.
+
+Entre los valores utilizados en este proyecto se encuentran:
+
+- **Región:** ubicación de AWS donde se desplegarán los recursos.
+- **AMI:** identificador de la imagen de Ubuntu utilizada para crear las máquinas virtuales.
+- **Tipo de instancia:** capacidad de las máquinas EC2. En este proyecto se utiliza `t2.small`.
+- **Clave SSH:** nombre del par de claves creado en AWS, en este caso `CLAVE_OLGA`.
+- **IP de administración:** dirección IP autorizada para acceder a las máquinas mediante SSH.
+
+El uso de variables facilita la modificación y reutilización de la configuración.
+
+#### 5.3.3. Archivo `main.tf`
+
+Es el archivo principal de Terraform. En él se definen los recursos que se crearán en AWS.
+
+En este proyecto se utiliza para crear:
+
+- Cuatro grupos de seguridad: frontend, backend, balanceador y NFS.
+- Cinco instancias EC2: frontend 1, frontend 2, backend, balanceador y NFS.
+- Cinco direcciones IP elásticas (Elastic IP), una para cada servidor.
+
+A continuación se explican tres de los recursos más importantes de este archivo.
+
+**A. Creación de un grupo de seguridad**
+
+Los grupos de seguridad funcionan como un cortafuegos virtual que controla las conexiones que pueden entrar y salir de las máquinas EC2.
+
+En este proyecto se crean cuatro grupos de seguridad diferentes para controlar las comunicaciones entre los servidores.
+
+Por ejemplo, el grupo de seguridad del backend permite el acceso SSH desde la máquina de administración y las conexiones MySQL desde los servidores frontend.
+
+Un fragmento representativo de su configuración es:
+
+```hcl
+resource "aws_security_group" "backend_sg" {
+  name        = "Backend_Olga"
+  description = "Grupo de seguridad para el backend"
+
+  ingress {
+    description = "SSH desde administracion"
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["54.85.180.57/32"]
+  }
+
+  ingress {
+    description     = "MySQL desde frontend"
+    from_port       = 3306
+    to_port         = 3306
+    protocol        = "tcp"
+    security_groups = [aws_security_group.frontend_sg.id]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "Backend_Olga"
+  }
+}
+```
+
+Las partes más importantes son:
+
+- `resource "aws_security_group"`: indica que se va a crear un grupo de seguridad en AWS.
+- `name`: establece el nombre del grupo.
+- `description`: describe su finalidad.
+- `ingress`: define las reglas de entrada, es decir, quién puede conectarse a la máquina.
+- `from_port` y `to_port`: indican el puerto o rango de puertos permitido.
+- `protocol`: establece el protocolo de comunicación, en este caso TCP.
+- `cidr_blocks`: especifica las direcciones IP autorizadas.
+- `security_groups`: permite autorizar las conexiones procedentes de otro grupo de seguridad.
+- `egress`: define las reglas de salida.
+- `tags`: permite identificar el recurso mediante un nombre.
+
+En este ejemplo, el puerto 22 permite la administración mediante SSH, mientras que el puerto 3306 permite que los frontend se conecten a MySQL en el backend.
+
+La dirección `54.85.180.57/32` corresponde a la IP de administración utilizada en la configuración mostrada. Si cambia la IP pública de administración, debe actualizarse la regla correspondiente.
+
+**B. Creación de una instancia EC2**
+
+Las instancias EC2 son las máquinas virtuales que ejecutarán los diferentes servicios de la arquitectura.
+
+En este proyecto se crean cinco instancias Ubuntu, cada una destinada a una función concreta.
+
+Por ejemplo, para crear el servidor backend se utiliza el recurso `aws_instance`.
+
+Un fragmento representativo es:
+
+```hcl
+resource "aws_instance" "backend" {
+  ami           = "ami-02fffd5f990bcc920"
+  instance_type = "t2.small"
+  key_name      = "CLAVE_OLGA"
+
+  vpc_security_group_ids = [
+    aws_security_group.backend_sg.id
+  ]
+
+  tags = {
+    Name = "Backend_Olga"
+  }
+}
+```
+
+Las partes más importantes son:
+
+- `resource "aws_instance"`: indica que se va a crear una instancia EC2.
+- `ami`: identifica la imagen de Ubuntu que se utilizará para crear la máquina.
+- `instance_type`: establece la capacidad de la instancia. En este proyecto se utiliza `t2.small`.
+- `key_name`: indica el nombre del par de claves SSH creado previamente en AWS.
+- `vpc_security_group_ids`: asocia la instancia con el grupo de seguridad del backend.
+- `tags`: establece el nombre que aparecerá en AWS para identificar la máquina.
+
+De esta manera, Terraform crea la máquina virtual con el sistema operativo, la capacidad y las reglas de acceso definidas.
+
+El mismo procedimiento se utiliza para crear los dos frontend, el balanceador y el servidor NFS, modificando el nombre, el grupo de seguridad y las características correspondientes a cada servidor.
+
+**C. Creación de una dirección IP elástica (Elastic IP)**
+
+Una dirección IP elástica es una dirección IPv4 pública estática que se puede asociar a una instancia EC2.
+
+Se utiliza para que los servidores dispongan de una dirección pública estable, evitando depender de una dirección pública dinámica.
+
+En este proyecto se crean cinco direcciones IP elásticas, una para cada instancia.
+
+Por ejemplo, para el backend se utiliza:
+
+```hcl
+resource "aws_eip" "backend_eip" {
+  domain   = "vpc"
+  instance = aws_instance.backend.id
+
+  tags = {
+    Name = "EIP_Backend"
+  }
+}
+```
+
+Las partes más importantes son:
+
+- `resource "aws_eip"`: indica que se va a crear una dirección IP elástica.
+- `domain = "vpc"`: indica que la dirección se utilizará dentro de una VPC.
+- `instance`: asocia la dirección IP elástica con la instancia EC2 correspondiente.
+- `aws_instance.backend.id`: identifica la instancia backend creada anteriormente.
+- `tags`: establece el nombre con el que se identificará la dirección IP.
+
+De esta forma, Terraform crea la dirección IP y la asocia automáticamente al servidor backend.
+
+El mismo procedimiento se aplica a los dos frontend, el balanceador y el servidor NFS.
+
+#### 5.3.4. Archivo `outputs.tf`
+
+Este archivo permite mostrar información de los recursos creados después de ejecutar Terraform.
+
+En este proyecto se utiliza principalmente para obtener las direcciones IP públicas de las cinco máquinas virtuales.
+
+Los valores de salida están identificados mediante los siguientes nombres:
+
+- `frontend1_ip`
+- `frontend2_ip`
+- `backend_ip`
+- `balanceador_ip`
+- `nfs_ip`
+
+Estos valores permiten conocer las direcciones públicas de cada servidor y utilizarlas posteriormente para configurar el inventario de Ansible.
+
+#### 5.3.5. Archivos auxiliares de Terraform
+
+Además de los cuatro archivos principales, el directorio contiene otros dos archivos importantes:
+
+- **`.terraform.lock.hcl`:** registra las versiones de los proveedores utilizados para que Terraform pueda mantener una instalación consistente.
+- **`.gitignore`:** evita incorporar al repositorio determinados archivos locales o sensibles, como los archivos de estado, las variables privadas y las claves PEM.
+
+---
 
 ### 5.4. Inicialización de Terraform
 
@@ -272,6 +462,10 @@ Antes de crear los recursos, revisamos las acciones que Terraform va a realizar:
 terraform plan
 ```
 
+Este comando muestra los recursos que se van a crear, modificar o eliminar, permitiendo revisar la configuración antes de aplicarla.
+
+En este proyecto, el plan muestra la creación de cinco instancias EC2, cuatro grupos de seguridad y cinco direcciones IP elásticas.
+
 Si la configuración es correcta, ejecutamos:
 
 ```bash
@@ -284,7 +478,7 @@ Terraform solicita confirmación antes de crear los recursos. Para continuar, es
 yes
 ```
 
-Este proceso crea automáticamente las cinco instancias EC2 y los recursos de red definidos en los archivos de configuración.
+Este proceso crea automáticamente la infraestructura definida en los archivos de configuración.
 
 **Captura 4.** Ejecución de `terraform apply` y creación de los recursos en AWS.
 
@@ -308,6 +502,213 @@ Estas direcciones se utilizarán posteriormente para configurar el inventario de
 
 **Captura 5.** Direcciones IP obtenidas mediante Terraform.
 
+### 5.8. Comandos útiles de Terraform
+
+Además de los comandos utilizados durante el despliegue, existen otros que permiten consultar y administrar los recursos creados.
+
+**Consultar los recursos registrados:**
+
+```bash
+terraform state list
+```
+
+Muestra una lista de los recursos que Terraform tiene registrados en su estado.
+
+**Consultar los detalles de un recurso:**
+
+```bash
+terraform state show aws_instance.backend
+```
+
+Permite consultar los detalles de una instancia concreta, como su identificador, dirección IP y configuración.
+
+**Consultar las salidas:**
+
+```bash
+terraform output
+```
+
+Muestra las direcciones IP públicas definidas en `outputs.tf`.
+
+**Comprobar los cambios antes de aplicarlos:**
+
+```bash
+terraform plan
+```
+
+Permite revisar qué cambios se realizarán en AWS antes de ejecutarlos.
+
+**Volver a aplicar la configuración:**
+
+```bash
+terraform apply
+```
+
+Crea los recursos que falten o aplica los cambios realizados en los archivos de Terraform.
+
+**Eliminar la infraestructura:**
+
+```bash
+terraform destroy
+```
+
+Este comando elimina los recursos de AWS que están siendo gestionados por Terraform.
+
+En este proyecto, si se confirma la operación, se eliminarán las cinco instancias EC2, las cinco direcciones IP elásticas y los cuatro grupos de seguridad creados mediante Terraform.
+
+Es importante tener precaución con este comando, ya que puede provocar la pérdida de los datos almacenados en las máquinas virtuales.
+
+Para realizar la eliminación sin solicitar confirmación:
+
+```bash
+terraform destroy -auto-approve
+```
+
+Este último comando debe utilizarse con especial cuidado, porque ejecuta directamente la eliminación de los recursos.
+
+### 5.9. Resumen de comandos
+
+| Comando | Función |
+|---|---|
+| `terraform init` | Inicializa Terraform y descarga los proveedores. |
+| `terraform fmt` | Formatea los archivos de configuración. |
+| `terraform validate` | Comprueba que la configuración sea válida. |
+| `terraform plan` | Muestra los cambios previstos. |
+| `terraform apply` | Crea o modifica los recursos. |
+| `terraform output` | Muestra las direcciones IP de los servidores. |
+| `terraform state list` | Lista los recursos registrados. |
+| `terraform state show` | Consulta los detalles de un recurso. |
+| `terraform destroy` | Elimina los recursos administrados por Terraform. |
+
+**Importante:** Terraform utiliza el archivo `terraform.tfstate` para registrar los recursos que administra. Este archivo es fundamental para conocer el estado de la infraestructura y poder modificarla o eliminarla correctamente. No debe eliminarse manualmente.
+
+
+
+## 6. Instalación y preparación de Ansible
+
+Una vez creada la infraestructura mediante Terraform, el siguiente paso es instalar Ansible en la máquina Ubuntu de administración.
+
+Ansible permitirá conectarse a los servidores EC2 y automatizar la instalación y configuración de los servicios necesarios para el funcionamiento de WordPress.
+
+### 6.1. Instalación de Ansible
+
+Primero, actualizamos los repositorios del sistema:
+
+```bash
+sudo apt update
+```
+
+Instalamos Ansible Core:
+
+```bash
+sudo apt install ansible-core -y
+```
+
+Comprobamos que se ha instalado correctamente:
+
+```bash
+ansible --version
+```
+
+Este comando muestra la versión instalada de Ansible y permite comprobar que está disponible en la máquina de administración.
+
+**Captura 6.** Instalación y comprobación de Ansible en Ubuntu.
+
+### 6.2. Preparación de la clave privada SSH (PEM)
+
+Para que Ansible pueda conectarse a las instancias EC2, necesita utilizar la clave privada SSH asociada al par de claves configurado durante la creación de las máquinas en AWS.
+
+En este proyecto se utiliza la clave `CLAVE_OLGA.pem`.
+
+Primero, creamos el directorio `.ssh` en la máquina de administración, si todavía no existe:
+
+```bash
+mkdir -p ~/.ssh
+```
+
+Establecemos los permisos del directorio:
+
+```bash
+chmod 700 ~/.ssh
+```
+
+A continuación, movemos la clave privada desde la carpeta principal del proyecto hasta el directorio `.ssh`:
+
+```bash
+mv ~/Proyecto_Olga_Valle_Pe-a/CLAVE_OLGA.pem ~/.ssh/CLAVE_OLGA.pem
+```
+
+De esta forma, la clave queda almacenada fuera de la carpeta del proyecto y se utiliza desde una ubicación protegida.
+
+La ruta final del archivo es:
+
+```text
+/home/ubuntu/.ssh/CLAVE_OLGA.pem
+```
+
+### 6.3. Configuración de los permisos de la clave
+
+Por seguridad, SSH requiere que la clave privada tenga permisos restringidos.
+
+Ejecutamos:
+
+```bash
+chmod 400 ~/.ssh/CLAVE_OLGA.pem
+```
+
+Este comando permite que únicamente el propietario pueda leer el archivo.
+
+Podemos comprobar los permisos mediante:
+
+```bash
+ls -l ~/.ssh/CLAVE_OLGA.pem
+```
+
+La salida debe mostrar permisos de lectura únicamente para el propietario:
+
+```text
+-r-------- 1 ubuntu ubuntu ... CLAVE_OLGA.pem
+```
+
+### 6.4. Comprobación de la conexión SSH
+
+Antes de utilizar Ansible, podemos comprobar que la máquina de administración puede conectarse a una de las instancias EC2 mediante SSH.
+
+Ejecutamos:
+
+```bash
+ssh -i ~/.ssh/CLAVE_OLGA.pem ubuntu@IP_PUBLICA_FRONTEND_1
+```
+
+Sustituimos `IP_PUBLICA_FRONTEND_1` por la dirección IP pública real del primer frontend.
+
+- `-i`: indica la clave privada que se utilizará.
+- `ubuntu`: es el usuario de conexión de las instancias Ubuntu.
+- `IP_PUBLICA_FRONTEND_1`: corresponde a la dirección IP pública del servidor.
+
+Si la conexión se realiza correctamente, podremos acceder al terminal de la máquina remota.
+
+Para salir de la conexión SSH:
+
+```bash
+exit
+```
+
+**Captura 7.** Conexión SSH correcta desde la máquina de administración al servidor Frontend.
+
+### 6.5. Protección de la clave privada en GitHub
+
+La clave privada PEM debe mantenerse protegida y nunca debe subirse a GitHub ni incluirse en el README del proyecto.
+
+Para evitar que Git incorpore accidentalmente este tipo de archivos al repositorio, añadimos la siguiente regla al archivo `.gitignore`:
+
+```gitignore
+*.pem
+```
+
+Esta regla excluye del seguimiento de Git todos los archivos con extensión `.pem`.
+
+De esta manera, la clave privada permanece almacenada únicamente en la máquina de administración y puede utilizarse para las conexiones SSH de Ansible sin exponerla públicamente.
 
 
 
