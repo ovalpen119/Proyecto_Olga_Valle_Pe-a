@@ -4,7 +4,7 @@
 # ==========================================
 
 resource "aws_security_group" "frontend_sg" {
-  name        = "Frontend_Olga"
+  name        = "Frontend1_Olga"
   description = "Grupo de seguridad para los frontend"
 
   ingress {

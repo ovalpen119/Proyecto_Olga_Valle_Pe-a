@@ -1,20 +1,20 @@
 [frontend]
 
 
-
+184.197.104.240
+54.163.156.211
 [frontend1]
-
+54.163.156.211
 
 [backend]
-
-
+3.210.29.169
 [balanceador]
-
+100.49.155.33
 
 [nfs]
-
+54.211.103.242
 
 [all:vars]
 ansible_user=ubuntu
-ansible_ssh_private_key_file=/home/ubuntu/Proyecto_Olga_Valle/olga_valle.pem
+ansible_ssh_private_key_file=/home/ubuntu/Proyecto_Olga_Valle/CLAVE_OLGA.pem
 ansible_ssh_common_args='-o StrictHostKeyChecking=accept-new'       
