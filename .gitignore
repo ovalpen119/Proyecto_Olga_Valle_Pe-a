@@ -8,6 +8,7 @@
 # archivos terraform
 
 .terraform/
+*variables.tf
 *.tfstate
 *.tfstate.*
 *.tfvars
