@@ -32,9 +32,17 @@ las comprobaciones reales.
 -   Grupos de seguridad de AWS configurados para permitir únicamente las
     comunicaciones necesarias entre los servidores.
 
+
+- **Terraform:** herramienta de infraestructura como código (IaC) que permite crear y gestionar automáticamente los recursos de AWS, como las instancias EC2, los grupos de seguridad y las direcciones IP elásticas.
+- **AWS CLI:** herramienta de línea de comandos que permite configurar el acceso a AWS y gestionar las credenciales necesarias para que Terraform pueda comunicarse con la plataforma.
+- **Ansible:** herramienta de automatización que permite instalar y configurar los servicios de las máquinas virtuales mediante playbooks.
+- **Git:** herramienta de control de versiones que permite clonar el repositorio de GitHub y disponer de los archivos del proyecto.
+
+
 ## 3. Estructura del repositorio
 ```
 Proyecto_Olga_Valle/
+
 ├── README.md
 ├── main.yml
 ├── .gitignore
@@ -49,40 +57,82 @@ Proyecto_Olga_Valle/
 ├── vars/
 │   └── variables.yml
 └── playbooks/
-    ├── install_lamp_frontend.yml
-    ├── install_lamp_backend.yml
-    ├── deploy_wordpress_backend.yml
-    ├── deploy_wordpress_frontend.yml
-    ├── setup_nfs_server.yml
-    ├── setup_nfs_client.yml
-    ├── setup_load_balancer.yml
-    └── setup_letsencrypt_https.yml
+│   ├── install_lamp_frontend.yml
+│   ├── install_lamp_backend.yml
+│   ├── deploy_wordpress_backend.yml
+│   ├── deploy_wordpress_frontend.yml
+│   ├── setup_nfs_server.yml
+│   ├── setup_nfs_client.yml
+│   ├── setup_load_balancer.yml
+│   └── setup_letsencrypt_https.yml
+├── terraform/
+│   ├── provider.tf
+│   ├── variables.tf
+│   ├── main.tf
+│   ├── outputs.tf
+│   ├── .terraform.lock.hcl
+│   └── .gitignore
+│    
 ```
 
 ## Proceso de implantación
 
-1. Crear las instancias EC2.
-2. Configurar los grupos de seguridad.
-3. Instalar Git y preparar Ansible.
-4. Configurar el inventario y las variables.
-5. Instalar y configurar los servicios web.
-6. Preparar la base de datos.
-7. Configurar el servidor y los clientes NFS.
-8. Configurar el balanceador de carga.
-9. Desplegar WordPress.
-10. Configurar HTTPS.
-11. Ejecutar las pruebas finales.
+1. Preparar la máquina Ubuntu de administración.
+2. Instalar y configurar Terraform, AWS CLI y Ansible.
+3. Configurar las credenciales de AWS para permitir la conexión con la cuenta.
+4. Definir los recursos de infraestructura mediante los archivos de Terraform.
+5. Validar la configuración y revisar el plan de ejecución de Terraform.
+6. Crear las cinco instancias EC2, los grupos de seguridad y las direcciones IP elásticas mediante Terraform.
+7. Configurar el inventario de Ansible con las direcciones IP de las instancias creadas.
+8. Preparar las claves SSH y las variables necesarias para la conexión.
+9. Ejecutar los playbooks de Ansible para instalar y configurar los servicios.
+10. Preparar la base de datos MySQL.
+11. Configurar el servidor y los clientes NFS.
+12. Desplegar y configurar WordPress en los dos servidores frontend.
+13. Configurar el balanceador de carga.
+14. Asociar el dominio a la dirección IP pública del balanceador.
+15. Configurar HTTPS mediante Let's Encrypt.
+16. Ejecutar las pruebas finales de funcionamiento.
+
+
 
 ## Seguridad
 
 - Restringir el acceso SSH.
-- Evitar la exposición innecesaria de puertos.
-- Utilizar IP privadas para las comunicaciones internas cuando corresponda.
+- Evitar la exposición innecesaria de puertos mediante los grupos de seguridad.
+- Utilizar IP privadas para las comunicaciones internas.
 - Proteger las claves SSH y las credenciales de AWS.
-- No publicar contraseñas reales en GitHub.
+- No publicar contraseñas ni claves de acceso de AWS en GitHub.
 - Utilizar Ansible Vault para proteger las variables sensibles.
 - Limitar el acceso al servidor NFS.
 - Utilizar HTTPS para proteger las comunicaciones.
+- Utilizar `.gitignore` para evitar subir archivos sensibles de Terraform, como los archivos `.tfstate`, `.tfvars` y las claves `.pem`.
+- Configurar las credenciales de AWS mediante AWS CLI, sin incluirlas directamente en los archivos de Terraform.
+- Revisar los cambios con `terraform plan` antes de crear o modificar recursos.
+
+
+## Configuración de credenciales de AWS
+
+Para permitir que Terraform acceda a nuestra cuenta de AWS, es necesario configurar las credenciales proporcionadas por AWS Learner Lab.
+
+1. Acceder a AWS Academy y abrir el entorno Learner Lab.
+2. Pulsar en **AWS Details**.
+3. En el apartado de credenciales, seleccionar **Show** para visualizar los datos de acceso.
+4. Copiar los siguientes valores:
+   - AWS Access Key ID.
+   - AWS Secret Access Key.
+   - AWS Session Token.
+
+**Captura 1.** Obtención de las credenciales desde AWS Details.
+
+![Credenciales de AWS](imagenes/aws-details.png)
+
+Una vez obtenidas las credenciales, configurarlas en la máquina Ubuntu de administración mediante AWS CLI:
+
+```bash
+aws configure
+```
+
 
 ## 4. Preparación de Ubuntu e instalación de Git
 
@@ -114,6 +164,155 @@ git config --global user.email "TU_CORREO"
 ```bash
 git clone URL_DEL_REPOSITORIO
 ```
+
+
+
+## 5. Instalación y configuración de Terraform
+
+Terraform se utiliza para crear automáticamente la infraestructura necesaria en AWS. Desde la máquina Ubuntu de administración se ejecutará Terraform para desplegar cinco instancias EC2, sus grupos de seguridad y sus direcciones IP elásticas.
+
+### 5.1. Instalación de Terraform
+
+Primero, actualizamos los paquetes del sistema:
+
+```bash
+sudo apt update
+sudo apt upgrade -y
+```
+
+Instalamos las herramientas necesarias:
+
+```bash
+sudo apt install -y gnupg software-properties-common wget
+```
+
+Añadimos la clave oficial de HashiCorp:
+
+```bash
+wget -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+```
+
+Añadimos el repositorio oficial:
+
+```bash
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(grep -oP '(?<=UBUNTU_CODENAME=).*' /etc/os-release || lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
+```
+
+Actualizamos los repositorios e instalamos Terraform:
+
+```bash
+sudo apt update
+sudo apt install terraform -y
+```
+
+Comprobamos que se ha instalado correctamente:
+
+```bash
+terraform -version
+```
+
+**Captura 2.** Instalación y comprobación de Terraform en Ubuntu.
+
+### 5.2. Preparación del directorio de Terraform
+
+Una vez instalado, accedemos al repositorio del proyecto:
+
+```bash
+cd ~/Proyecto_Olga_Valle_Pe-a
+```
+
+Accedemos al directorio destinado a los archivos de Terraform:
+
+```bash
+cd terraform
+```
+
+En este directorio se encuentran los archivos que definen la infraestructura que se desplegará en AWS.
+
+### 5.3. Archivos de configuración de Terraform
+
+La configuración se organiza en los siguientes archivos:
+
+- **provider.tf:** define el proveedor de servicios AWS y la región donde se desplegarán los recursos.
+- **variables.tf:** contiene las variables utilizadas en la configuración, como la región, la AMI, el tipo de instancia, el nombre de la clave SSH y la dirección IP autorizada para acceder por SSH.
+- **main.tf:** define los recursos que se crearán en AWS, incluyendo los grupos de seguridad, las cinco instancias EC2 y sus direcciones IP elásticas.
+- **outputs.tf:** muestra las direcciones IP públicas de las máquinas creadas para utilizarlas posteriormente en el inventario de Ansible.
+- **.terraform.lock.hcl:** registra las versiones de los proveedores utilizados por Terraform.
+- **.gitignore:** evita que determinados archivos locales y sensibles se incorporen al repositorio.
+
+### 5.4. Inicialización de Terraform
+
+Una vez preparados los archivos, inicializamos Terraform desde el directorio correspondiente:
+
+```bash
+terraform init
+```
+
+Este comando descarga el proveedor de AWS y prepara el directorio de trabajo para poder ejecutar Terraform.
+
+**Captura 3.** Inicialización correcta de Terraform.
+
+### 5.5. Validación de la configuración
+
+Comprobamos que los archivos de Terraform tienen una sintaxis correcta:
+
+```bash
+terraform fmt
+terraform validate
+```
+
+- `terraform fmt`: organiza el formato de los archivos.
+- `terraform validate`: comprueba que la configuración sea válida.
+
+### 5.6. Revisión y creación de la infraestructura
+
+Antes de crear los recursos, revisamos las acciones que Terraform va a realizar:
+
+```bash
+terraform plan
+```
+
+Si la configuración es correcta, ejecutamos:
+
+```bash
+terraform apply
+```
+
+Terraform solicita confirmación antes de crear los recursos. Para continuar, escribimos:
+
+```text
+yes
+```
+
+Este proceso crea automáticamente las cinco instancias EC2 y los recursos de red definidos en los archivos de configuración.
+
+**Captura 4.** Ejecución de `terraform apply` y creación de los recursos en AWS.
+
+### 5.7. Obtención de las direcciones IP
+
+Una vez finalizada la creación de la infraestructura, consultamos las direcciones IP públicas mediante:
+
+```bash
+terraform output
+```
+
+Los resultados permiten identificar las direcciones de los siguientes servidores:
+
+- Frontend 1.
+- Frontend 2.
+- Backend.
+- Balanceador.
+- Servidor NFS.
+
+Estas direcciones se utilizarán posteriormente para configurar el inventario de Ansible y las variables del proyecto.
+
+**Captura 5.** Direcciones IP obtenidas mediante Terraform.
+
+
+
+
+
+
 
 ## 5. Inventario de Ansible
 

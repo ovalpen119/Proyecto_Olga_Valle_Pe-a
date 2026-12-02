@@ -23,17 +23,25 @@
 
    # - name: Eliminar todo el contenido dentro de /var/www/html/
     #  file:
-    #    path: /var/www/html
-    #    state: absent
-        #become: yes
+     #   path: /var/www/html
+      #  state: absent
+       # become: yes
 
    
 
-    - name: Descargar el código fuente de WordPress config
-      command: 
-        wp core download \
-        --path=/var/www/html \
-        --allow-root
+    #- name: Descargar el código fuente de WordPress config
+     # command: 
+      #  wp core download \
+       # --path=/var/www/html \
+        #--allow-root
+
+    - name: Descargar el código fuente de WordPress
+      ansible.builtin.command:
+        cmd: wp core download --path=/var/www/html --allow-root
+      args:
+        creates: /var/www/html/wp-settings.php
+      run_once: true
+        
 
     - name: Crear el archivo de configuración de WordPress
       command: 
@@ -41,7 +49,7 @@
         --dbname="{{ db.name }}" \
         --dbuser="{{ db.user }}" \
         --dbpass="{{ db.password }}" \
-        --dbhost={{ ip.BACKEND_PRIVATE_IP }} \
+        --dbhost={{ ip.backend_private_ip }} \
         --path={{ wordpress.directory }} \
         --allow-root 
 
