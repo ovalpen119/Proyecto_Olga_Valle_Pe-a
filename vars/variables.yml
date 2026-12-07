@@ -1,6 +1,6 @@
 ip:
     frontend_private_ip: "172.31.%" 
-    backend_private_ip: "172.31.81.169"
+    backend_private_ip: "172.31.17.48"
 
 db:
     name: wordpress
@@ -22,11 +22,11 @@ wordpress:
   locale: es_ES
 
 nfsserver: 
-    server_ip: "172.31.80.224"
+    server_ip: "172.31.25.241"
 
 nfscliente:
     client_ip: "172.31.0.0/16"
 
 balanceador:
-    IP_FRONTEND_1: "172.31.92.17"
-    IP_FRONTEND_2: "172.31.81.84"
+    IP_FRONTEND_1: "172.31.24.54"
+    IP_FRONTEND_2: "172.31.19.253"

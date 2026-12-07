@@ -24,7 +24,7 @@ variable "instance_type" {
 variable "key_name" {
   description = "Nombre del par de claves de AWS"
   type        = string
-  default     = "CLAVE_OLGA"
+  default     = "clave_olga"
 }
 
 # IP publica autorizada para SSH

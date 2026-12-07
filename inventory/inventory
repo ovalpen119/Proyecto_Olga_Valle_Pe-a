@@ -1,20 +1,20 @@
 [frontend]
 
 
-184.197.104.240
-54.163.156.211
+54.175.140.226
+32.193.88.48
 [frontend1]
-54.163.156.211
+32.193.88.48
 
 [backend]
-3.210.29.169
+54.161.227.81
 [balanceador]
-100.49.155.33
+52.207.155.198
 
 [nfs]
-54.211.103.242
+100.49.96.180
 
 [all:vars]
 ansible_user=ubuntu
-ansible_ssh_private_key_file=/home/ubuntu/.ssh/CLAVE_OLGA.pem
+ansible_ssh_private_key_file=/home/ubuntu/.ssh/clave_olga.pem
 ansible_ssh_common_args='-o StrictHostKeyChecking=accept-new'       
