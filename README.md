@@ -1,6 +1,6 @@
 # Proyecto Olga Valle Peña
 
-## Implantación y automatización de una infraestructura web de alta disponibilidad con WordPress en AWS
+# Implantación y automatización de una infraestructura web de alta disponibilidad con WordPress en AWS
 
 # 1. Introducción
 
