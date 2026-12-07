@@ -2,7 +2,6 @@
 
 # Implantación y automatización de una infraestructura web de alta disponibilidad con WordPress en AWS
 
-# 1. Introducción
 
 # 1. Introducción
 
