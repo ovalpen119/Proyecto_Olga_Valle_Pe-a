@@ -83,7 +83,6 @@ Proyecto_Olga_Valle/
     ├── outputs.tf
     ├── .terraform.lock.hcl
     └── .gitignore
-│    
 
 
 ```
