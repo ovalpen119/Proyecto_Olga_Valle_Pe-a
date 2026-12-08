@@ -132,7 +132,7 @@ Desde la consola de AWS, accedemos a EC2 y seleccionamos Grupos de seguridad.
 Creamos un nuevo grupo con el nombre Seguridad_Terraform, destinado a controlar el acceso a la máquina de administración.
 Se configura una regla de entrada para permitir conexiones SSH mediante el puerto 22, restringiendo el acceso a nuestra IP pública.
 
-![Configuración AWS](/Proyecto_Olga_Valle_Pe-a/imagenes/grupo_seguridad_terraform.png)
+![Configuración AWS](imagenes/grupo_seguridad_terraform.png)
 
 ## 6.2. Creación del par de claves
 
