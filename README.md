@@ -1017,7 +1017,6 @@ subido..
 
 # 14. Instalación y configuración del frontend
 
-
 Este playbook prepara los servidores frontend mediante la instalación de
 Apache y PHP, y copia la configuración del sitio web.
 
@@ -1050,6 +1049,7 @@ Instala Apache, que recibirá las peticiones web y servirá el contenido
 de WordPress.
 `state: present` indica que el paquete debe estar
 instalado.
+
 
 ## 14.3 Copia de la configuración de Apache
 
@@ -1124,10 +1124,7 @@ También hay que confirmar que el sitio `000-default.conf` está
 habilitado, porque copiarlo a `sites-available` no lo activa
 automáticamente.
 
-**Captura** ejecución del playbook y comprobación del
-estado de Apache.
 
-![Comprobación de Apache](images/apache-frontend.png)
 
 
 ## 14.8. Archivo de configuración de Apache: `templates/000-default.conf`
@@ -1260,8 +1257,6 @@ está limitado a las interfaces previstas.
 
 **Captura** estado del servicio MySQL y comprobación de su
 configuración.
-
-![Comprobación de MySQL](images/mysql-backend.png)
 
 
 # 16. Despliegue de la base de datos de WordPress
@@ -1806,15 +1801,17 @@ configurado antes de solicitar el certificado con Certbot.
 **Captura** salida real de la ejecución del archivo
 `main.yml`.
 
-![Ejecución de Ansible](images/ejecucion-main.png)
 
-## 23.1. Comprobación de la ejecución
+
+![Ejecución de Ansible](main.png)
 
 
 
 
 # 24. Validación final del proyecto
-Comprobaciones 
+
+
+
 
 
 
@@ -1827,13 +1824,36 @@ sudo systemctl status apache2
 sudo apache2ctl configtest
 ```
 
+
+
+ansible frontend -i inventory/inventory -m command -a "systemctl is-active apache2"
+![alt text](imagenes/image-1.png)
+
+
 ## 24.3. Comprobación de MySQL
 ``` bash
 sudo systemctl status mysql
 ```
 
-Compruebar  que el frontend puede conectarse al backend con las
-credenciales configuradas.
+
+
+ansible backend -i inventory/inventory -m command -a "systemctl is-active mysql"
+
+![alt text](imagenes/image-2.png)
+
+
+ansible backend -i inventory/inventory -m command -a "ss -lntp"
+
+![alt text](imagenes/image-3.png)
+
+comprobacion de mysql 
+![alt text](imagenes/image-4.png)
+comprobacion de la base de datos y usuarios 
+![alt text](imagenes/image-5.png)
+
+
+
+
 
 ## 24.4. Comprobación del servidor NFS
 
@@ -1844,9 +1864,28 @@ sudo exportfs -v
 findmnt /var/www/html
 ```
 
-Ejecuta `exportfs -v` en el servidor NFS y `findmnt` en cada frontend.
+
+
+![alt text](imagenes/image-6.png)
+
+![alt text](imagenes/image-7.png)
+
+
+![alt text](imagenes/image-8.png)
+
 
 ## 24.5. Comprobación de los clientes NFS
+
+![alt text](imagenes/image-9.png)
+
+
+![alt text](imagenes/image-10.png)
+
+
+![alt text](imagenes/image-11.png)
+
+
+![alt text](imagenes/image-12.png)
 
 ## 24.6. Comprobación de Nginx
 
@@ -1855,19 +1894,46 @@ sudo nginx -t
 sudo systemctl status nginx
 ```
 
+
+![alt text](/imagenes/image-15.png)
 ## 24.7. Comprobación de WordPress
+
+![alt text](imagenes/image-13.png)
 
 ## 24.8. Comprobación del dominio No-IP
 
+![alt text](imagenes/image-16.png)
+
+![alt text](imagenes/image-14.png)
+
 ## 24.9. Comprobación de HTTPS
 
-## 24.10. Comprobación del funcionamiento del balanceador
-
-## 24.11. Comprobación general de Ansible
-
-## 24.12. Resultado final del proyecto
+![alt text](imagenes/image-17.png)
 
 
+![alt text](imagenes/image-18.png)
+
+# Bibliografía
+
+- HashiCorp. (s. f.). *Install Terraform*. HashiCorp Developer.  
+  https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli
+
+- Sánchez Hernández, J. J. (s. f.). *Ejemplo 01: Configuración de Terraform para AWS*. GitHub.  
+  https://github.com/josejuansanchez/terraform-aws/blob/main/ejemplos/ejemplo-01/main.tf
+
+- Sánchez Hernández, J. J. (s. f.). *Práctica 01: Teoría*. Implantación de Aplicaciones Web.  
+  https://josejuansanchez.org/iaw/practica-01-01-teoria/index.html
+
+- Sánchez Hernández, J. J. (s. f.). *Práctica 08*. Implantación de Aplicaciones Web.  
+  https://josejuansanchez.org/iaw/practica-08/
+
+- Sánchez Hernández, J. J. (s. f.). *Taller de Ansible en AWS*.  
+  https://josejuansanchez.org/taller-ansible-aws/#_instalaci%C3%B3n_de_ansible
+
+- Sánchez Hernández, J. J. (s. f.). *Taller de introducción a Markdown*. Implantación de Aplicaciones Web.  
+  https://josejuansanchez.org/iaw/taller-markdown/index.pdf
+
+**Fecha de consulta:** diciembre de 2026.
 
 
 
