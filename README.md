@@ -1780,7 +1780,7 @@ configurado antes de solicitar el certificado con Certbot.
 
 
 
-![Ejecución de Ansible](main.png)
+![Ejecución de Ansible](imagenes/main.png)
 
 
 
@@ -1818,14 +1818,20 @@ ansible backend -i inventory/inventory -m command -a "systemctl is-active mysql"
 
 ![alt text](imagenes/image-2.png)
 
-
+---
 ansible backend -i inventory/inventory -m command -a "ss -lntp"
-
+--- 
 ![alt text](imagenes/image-3.png)
-
+---
 comprobacion de mysql 
+---
+
 ![alt text](imagenes/image-4.png)
+--- 
 comprobacion de la base de datos y usuarios 
+
+--- 
+
 ![alt text](imagenes/image-5.png)
 
 
