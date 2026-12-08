@@ -1775,9 +1775,6 @@ WordPress sobre el directorio compartido; y Nginx debe estar instalado y
 configurado antes de solicitar el certificado con Certbot.
 
 
-**Captura** salida real de la ejecución del archivo
-`main.yml`.
-
 
 
 ![Ejecución de Ansible](imagenes/main.png)
@@ -1786,13 +1783,6 @@ configurado antes de solicitar el certificado con Certbot.
 
 
 # 24. Validación final del proyecto
-
-
-
-
-
-
-## 24.1. Comprobación de las instancias EC2
 
 ## 24.2. Comprobación de Apache
 
