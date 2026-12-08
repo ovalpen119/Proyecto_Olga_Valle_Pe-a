@@ -132,7 +132,7 @@ Desde la consola de AWS, accedemos a EC2 y seleccionamos Grupos de seguridad.
 Creamos un nuevo grupo con el nombre Seguridad_Terraform, destinado a controlar el acceso a la máquina de administración.
 Se configura una regla de entrada para permitir conexiones SSH mediante el puerto 22, restringiendo el acceso a nuestra IP pública.
 
-![Configuración AWS](imagenes/grupo_seguridad_terraform.png)
+![Grupo de Seguridad](imagenes/grupo_seguridad_terraform.png)
 
 ## 6.2. Creación del par de claves
 
@@ -140,7 +140,7 @@ Accedemos al apartado Pares de claves de EC2 y creamos un nuevo par de claves.
 Este archivo permite establecer conexiones SSH con la instancia de administración y los servidores del proyecto.
 Descargamos la clave privada en formato .pem y la guardamos en un lugar seguro.
 
-![Configuración AWS](/Proyecto_Olga_Valle_Pe-a/imagenes/par_de_claves.png)
+![Claves Privadas](imagenes/par_de_claves.png)
 
 ## 6.3. Lanzamiento de la instancia Ubuntu
 
@@ -154,7 +154,7 @@ Grupo de seguridad: Seguridad_Terraform.
 
 - Una vez revisada la configuración, lanzamos la instancia.
 
-![Configuración AWS](/Proyecto_Olga_Valle_Pe-a/imagenes/claves_tipo_instancia.png)
+![Configuración Instancia](imagenes/claves_tipo_instancia.png)
 
 
 ## 6.4. Comprobación de la instancia
@@ -163,9 +163,9 @@ Cuando finaliza el lanzamiento, accedemos al apartado Instancias de EC2 y compro
 
 También consultamos su dirección IP pública, que utilizaremos para establecer la conexión SSH.
 
-![Configuración AWS](/Proyecto_Olga_Valle_Pe-a/imagenes/instancia_creada.png)
+![Instancias Creadas](imagenes/instancia_creada.png)
 
-![Configuración AWS](/Proyecto_Olga_Valle_Pe-a/imagenes/ip_terraform.png)
+![IP Terraform](imagenes/ip_terraform.png)
 
 ## 6.5. Conexión mediante Visual Studio Code
 
@@ -179,11 +179,11 @@ Ruta de la clave privada .pem.
 - Una vez establecida la conexión, abrimos la carpeta de trabajo de Ubuntu y ya podemos ejecutar los comandos desde el terminal integrado.
 
 
-![Configuración AWS](/Proyecto_Olga_Valle_Pe-a/imagenes/ip_ssh_visual.png)
+![IP SSH](imagenes/ip_ssh_visual.png)
 
 
 
-![Configuración AWS](/Proyecto_Olga_Valle_Pe-a/imagenes/ip_terraform_visual.png)
+![IP Visual Studio](imagenes/ip_terraform_visual.png)
 
 
 
