@@ -593,7 +593,7 @@ terraform validate
 
 
 
-![Validate](imagenes/terraform_validate.png.png)
+![Validate](imagenes/terraform_validate.png)
 
 ##  10.3. Revisión y creación de la infraestructura
 
