@@ -1384,9 +1384,6 @@ Y revisar los recursos exportados:
 sudo exportfs -v
 ```
 
-**Captura** resultado de `exportfs -v`.
-
-![Configuración del servidor NFS](images/nfs-server.png)
 
 # 18. Configuración de los clientes NFS
 
@@ -1482,11 +1479,6 @@ El resultado de `findmnt` debe indicar que `/var/www/html` está montado
 desde el servidor NFS. También hay que comprobar que los grupos de
 seguridad de AWS permiten el tráfico NFS entre los clientes y el
 servidor, y que el servidor exporta las direcciones de ambos frontend.
-
-**Captura** resultado de `findmnt /var/www/html` en un
-frontend.
-
-![Montaje del directorio NFS](images/nfs-client.png)
 
 
 # 19. Despliegue de WordPress en el frontend
@@ -1692,13 +1684,6 @@ sudo systemctl status nginx
 verificar que el dominio apunta a la IP pública del balanceador y que
 ambos frontend responden.
 
-**Captura** resultado de `nginx -t` y acceso a WordPress a
-través del dominio.
-
-![Configuración del balanceador](images/balanceador-nginx.png)
-
-
-
 
 # 21. Configuración de HTTPS mediante Let's Encrypt
 
@@ -1742,11 +1727,6 @@ correspondientes.
 El balanceador debe estar instalado y tener una configuración válida
 antes de ejecutar Certbot. Después se puede probar el acceso mediante
 `https://` y comprobar la renovación del certificado.
-
-**Captura** salida de Certbot y acceso al dominio mediante
-HTTPS.
-
-![HTTPS con Let's Encrypt](images/https-lets-encrypt.png)
 
 
 # 22. Configuración del dominio mediante No-IP
