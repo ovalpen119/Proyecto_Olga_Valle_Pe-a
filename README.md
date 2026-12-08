@@ -1802,8 +1802,11 @@ sudo apache2ctl configtest
 ```
 
 
-
+``` bash
 ansible frontend -i inventory/inventory -m command -a "systemctl is-active apache2"
+
+```
+
 ![alt text](imagenes/image-1.png)
 
 
@@ -1813,24 +1816,34 @@ sudo systemctl status mysql
 ```
 
 
-
+``` bash
 ansible backend -i inventory/inventory -m command -a "systemctl is-active mysql"
+
+
+```
+
 
 ![alt text](imagenes/image-2.png)
 
----
+
+
+``` bash
+
 ansible backend -i inventory/inventory -m command -a "ss -lntp"
---- 
+
+```
+
+
 ![alt text](imagenes/image-3.png)
----
-comprobacion de mysql 
----
+
+#### Comprobacion de mysql 
+
 
 ![alt text](imagenes/image-4.png)
---- 
-comprobacion de la base de datos y usuarios 
 
---- 
+#### Comprobacion de la base de datos y usuarios 
+
+
 
 ![alt text](imagenes/image-5.png)
 
