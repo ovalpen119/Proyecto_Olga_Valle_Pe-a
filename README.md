@@ -207,11 +207,18 @@ sudo apt upgrade -y
 sudo apt install -y gnupg software-properties-common wget
 ```
 
+![Herramientas](imagenes/instalacion_herramientas_wget.png)
+
 
 
 ```bash
 wget -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
 ```
+
+
+
+
+![Descarga Wget](imagenes/descarga_wget_.png)
 
 ## 7.3. Añadir el repositorio de HashiCorp
 
@@ -221,11 +228,6 @@ echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashi
 
 
 
-
-![Herramientas](imagenes/instalacion_herramientas_wget.png)
-
-
-![Descarga Wget](imagenes/descarga_wget_.png)
 
 
 ![Añadir Repositorio](imagenes/añadir_repositorio.png)
@@ -241,13 +243,16 @@ echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashi
 sudo apt update
 sudo apt install terraform -y
 ```
+
+![Instalacion Terraform](imagenes/instalacion_terraform.png)
+
+
 ## 7.5. Comprobación de la instalación
 
 ```bash
 terraform -version
 ```
 
-![Instalacion Terraform](imagenes/instalacion_terraform.png)
 
 ![Version](imagenes/version_terraform.png)
 
@@ -353,6 +358,7 @@ Accedemos al directorio destinado a los archivos de Terraform:
 ```bash
 cd terraform
 ```
+
 
 En este directorio se encuentran los archivos que definen la infraestructura que se desplegará en AWS.
 
@@ -568,7 +574,9 @@ terraform init
 
 Este comando descarga el proveedor de AWS y prepara el directorio de trabajo para poder ejecutar Terraform.
 
-**Captura 3.** Inicialización correcta de Terraform.
+![init](imagenes/terraform_init.png)
+
+
 
 ### 10.2.1. Validación de la configuración**
 
@@ -581,6 +589,11 @@ terraform validate
 
 - `terraform fmt`: organiza el formato de los archivos.
 - `terraform validate`: comprueba que la configuración sea válida.
+
+
+
+
+![Validate](imagenes/terraform_validate.png.png)
 
 ##  10.3. Revisión y creación de la infraestructura
 
@@ -597,6 +610,10 @@ En este proyecto, el plan muestra la creación de cinco instancias EC2, cuatro g
 Si la configuración es correcta, ejecutamos:
 
 
+![Terraform plan](imagenes/terraform_plan.png)
+
+![configuracion plan](imagenes/plan.png)
+
 ## 10.4. Creación de las instancias EC2
 
 
@@ -612,7 +629,7 @@ yes
 
 Este proceso crea automáticamente la infraestructura definida en los archivos de configuración.
 
-**Captura 4.** Ejecución de `terraform apply` y creación de los recursos en AWS.
+![Apply](imagenes/apply.png)
 
 
 Una vez finalizada la creación de la infraestructura, consultamos las direcciones IP públicas mediante:
@@ -631,7 +648,8 @@ Los resultados permiten identificar las direcciones de los siguientes servidores
 
 Estas direcciones se utilizarán posteriormente para configurar el inventario de Ansible y las variables del proyecto.
 
-**Captura 5.** Direcciones IP obtenidas mediante Terraform.
+![IP terraform](imagenes/creacion_ip.png)
+
 
 ## 10.5. Comandos útiles de Terraform
 
@@ -741,14 +759,18 @@ sudo apt update
 sudo apt install ansible-core -y
 ```
 
+
+![ansible](imagenes/install_ansible.png)
+
+
+
+
 ## 11.3. Comprobación de la instalación
 ```bash
 ansible --version
 ```
 
 Este comando muestra la versión instalada de Ansible y permite comprobar que está disponible en la máquina de administración.
-
-**Captura 6.** Instalación y comprobación de Ansible en Ubuntu.
 
 
 
@@ -900,6 +922,7 @@ clave privada disponible en la máquina de control.
 -   `balanceador`: identifica el servidor Nginx.
 -   `nfs`: identifica el servidor que comparte los archivos.
 
+![Varibales](imagenes/inventory.png)
 
 ## 13.2. Configuración de las variables del proyecto
 
@@ -961,6 +984,12 @@ Las IP vacías son marcadores de posición: deben completarse antes de
 ejecutar los playbooks. Los nombres de las variables deben escribirse
 exactamente igual en todos los archivos, ya que Ansible distingue entre
 mayúsculas y minúsculas.
+
+
+
+![Varibales](imagenes/variables.png)
+
+
 
 ## 13.3. Configuración del archivo .gitignore
 
