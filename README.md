@@ -207,26 +207,41 @@ sudo apt upgrade -y
 sudo apt install -y gnupg software-properties-common wget
 ```
 
-## 7.2. Instalación de las herramientas necesarias
+
 
 ```bash
 wget -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
 ```
 
-## 7.4. Añadir el repositorio de HashiCorp
+## 7.3. Añadir el repositorio de HashiCorp
 
 ```bash
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(grep -oP '(?<=UBUNTU_CODENAME=).*' /etc/os-release || lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
 ```
 
-## 7.5. Instalación de Terraform
+
+
+
+![IP Visual Studio](imagenes/instalacion_herramientas_wget.png)
+
+
+![IP Visual Studio](imagenes/descarga_wget_.png)
+
+
+![IP Visual Studio](imagenes/añadir_repositorio.png)
+
+
+
+
+
+## 7.4. Instalación de Terraform
 
 
 ```bash
 sudo apt update
 sudo apt install terraform -y
 ```
-## 7.6. Comprobación de la instalación
+## 7.5. Comprobación de la instalación
 
 ```bash
 terraform -version
