@@ -1241,9 +1241,6 @@ Instala MySQL para almacenar las entradas, páginas, usuarios y opciones de Word
 Instala la biblioteca que permite a Python comunicarse con MySQL y que
 puede ser necesaria para que los módulos de Ansible administren bases de datos y usuarios.
 
-## 15.4. Configuración de la dirección de escucha de MySQL  
-
-////
 
 
 ## 15.5. Comprobaciones del backend
