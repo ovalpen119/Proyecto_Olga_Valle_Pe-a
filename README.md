@@ -222,13 +222,13 @@ echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashi
 
 
 
-![IP Visual Studio](imagenes/instalacion_herramientas_wget.png)
+![Herramientas](imagenes/instalacion_herramientas_wget.png)
 
 
-![IP Visual Studio](imagenes/descarga_wget_.png)
+![Descarga Wget](imagenes/descarga_wget_.png)
 
 
-![IP Visual Studio](imagenes/añadir_repositorio.png)
+![Añadir Repositorio](imagenes/añadir_repositorio.png)
 
 
 
@@ -247,7 +247,10 @@ sudo apt install terraform -y
 terraform -version
 ```
 
-**Captura 2.** Instalación y comprobación de Terraform en Ubuntu.
+![Instalacion Terraform](imagenes/instalacion_terraform.png)
+
+![Version](imagenes/version_terraform.png)
+
 
 
 
@@ -269,6 +272,11 @@ las actualizaciones disponibles.
 sudo apt install git -y
 ```
 
+![git](imagenes/git.png)
+
+
+
+
 ## 8.3. Configurar el usuario de Git
 
 
@@ -277,12 +285,22 @@ git config --global user.name "TU_NOMBRE"
 git config --global user.email "TU_CORREO"
 ```
 
+![configuracion_git](imagenes/configuracion_git.png)
+
+
+
+
+
 ## 8.4. Clonar el repositorio
 
 ```bash
 git clone URL_DEL_REPOSITORIO
 ```
-## 8.5. Comprobación del repositorio clonado
+
+
+![clonar](imagenes/clonar.png)
+
+
 
 
 # 9. Configuración de credenciales de AWS
@@ -297,20 +315,27 @@ Para permitir que Terraform acceda a nuestra cuenta de AWS, es necesario configu
    - AWS Secret Access Key.
    - AWS Session Token.
 
-**Captura 1.** Obtención de las credenciales desde AWS Details.
 
-![Credenciales de AWS](/Proyecto_Olga_Valle_Pe-a/imagenes/aws_cli.png)
+![Credenciales de AWS](imagenes/aws_cli.png)
 
 ## 9.2. Configuración de AWS CLI
 
 Una vez obtenidas las credenciales, configurarlas en la máquina Ubuntu de administración mediante AWS CLI:
 
 
+```bash
+sudo apt install awscli
+```
+
+![clonar](imagenes/cli.png)
+
+
+
 
 ```bash
 aws configure
 ```
-![Configuración AWS](/Proyecto_Olga_Valle_Pe-a/imagenes/aws_configure.png)
+![Configuración AWS](imagenes/aws_configure.png)
 
 
 
